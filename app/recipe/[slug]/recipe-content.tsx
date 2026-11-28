@@ -24,6 +24,7 @@ import { getSupabase } from "@/lib/supabase";
 import { flatIngredients, parseIngredients, parseSteps } from '@/lib/cleanRecipe'
 import type { IngredientGroup } from '@/lib/cleanRecipe'
 
+export const instant = false
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/></svg>\")"
 
@@ -100,7 +101,7 @@ const splitLine = (line: string) => {
 
 /* ---------- page ---------- */
 
-export default function RecipeContent() {
+export default function RecipeContent({ initial = null }: { initial?: Recipe | null }) {
   const supabase = getSupabase()
   const params = useParams<{ slug: string | string[] }>()
   const raw = Array.isArray(params.slug) ? params.slug[0] : params.slug

@@ -5,12 +5,17 @@ import { SiteLayout } from '@/components/SiteLayout'
 import { recipeSlug, recipes } from '@/lib/recipes'
 import type { Recipe } from '@/lib/recipes'
 
+const BASE = 'https://eatsbyteksrecipes.com'
+
 export const metadata: Metadata = {
-  title: 'Kenyan Recipes | EatsByTeks',
-  description: 'Home-style Kenyan dishes from the EatsByTeks kitchen, written step by step.',
+  title: 'Kenyan Recipes: Pilau, Chapati, Mandazi & More | EatsByTeks',
+  description:
+    'Home-style Kenyan recipes from the EatsByTeks kitchen: pilau, githeri, chapati, mandazi, mahamri, goat biryani and more, written step by step.',
+  alternates: { canonical: `${BASE}/kenyan` },
   openGraph: {
     title: 'Kenyan Recipes | EatsByTeks',
     description: 'Home-style Kenyan dishes from the EatsByTeks kitchen.',
+    url: `${BASE}/kenyan`,
     type: 'website',
   },
   twitter: { card: 'summary_large_image' },
@@ -23,13 +28,14 @@ export const metadata: Metadata = {
    Add a new Kenyan recipe? Put its id in this list. */
 const KENYAN_IDS = [27, 31, 28, 34, 41, 32, 49, 50, 51, 52]
 
-const STAPLES = [
-  { name: 'Ugali', text: 'Firm maize-meal staple, eaten with stews and greens.' },
+/* id links a staple to a recipe on the site */
+const STAPLES: { name: string; text: string; id?: number }[] = [
+  { name: 'Ugali', id: 31, text: 'Firm maize-meal staple, eaten with stews and greens.' },
   { name: 'Sukuma wiki', text: 'Collard greens braised with onion and tomato.' },
-  { name: 'Chapati', text: 'Soft, layered flatbread, rolled and pan-fried.' },
+  { name: 'Chapati', id: 49, text: 'Soft, layered flatbread, rolled and pan-fried.' },
   { name: 'Nyama choma', text: 'Meat grilled over coals and served with kachumbari.' },
-  { name: 'Pilau', text: 'Fragrant spiced rice cooked in a rich broth.' },
-  { name: 'Mandazi', text: 'Lightly sweet fried dough, good with tea.' },
+  { name: 'Pilau', id: 27, text: 'Fragrant spiced rice cooked in a rich broth.' },
+  { name: 'Mandazi', id: 41, text: 'Lightly sweet fried dough, good with tea.' },
 ]
 
 const EQUIPMENT = [
@@ -52,9 +58,6 @@ const EQUIPMENT = [
   forest #123222 · moss #2f6a45 · sage #8fb88a · mint #cfe3c0 · butter #f6f1c4
 */
 
-/* Headings are plain text; no scroll animation on this page */
-const Words = ({ text }: { text: string; kind?: 'sword' | 'hword' }) => <>{text}</>
-
 /* One radius, one panel colour, one card style, used everywhere */
 const panel = 'rounded-[2rem] bg-[#dcebc9] ring-1 ring-[#b9d6a6]'
 const card = 'border border-[#123222]/10 bg-white p-3 pb-5'
@@ -76,8 +79,35 @@ export default function KenyanPage() {
   const [hero, second, third] = list
   const featured = second ?? hero
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Kenyan recipes',
+    url: `${BASE}/kenyan`,
+    itemListElement: list.map((r, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${BASE}/recipe/${recipeSlug(r)}`,
+      name: r.title,
+    })),
+  }
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: BASE },
+      { '@type': 'ListItem', position: 2, name: 'Kenyan', item: `${BASE}/kenyan` },
+    ],
+  }
+
+  const ld = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c')
+
   return (
     <SiteLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd) }} />
+
       <main className="relative overflow-hidden" style={{ backgroundColor: '#cfe3c0' }}>
         <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[#123222]/70">
@@ -92,7 +122,7 @@ export default function KenyanPage() {
               <div>
                 <p className="font-display text-xl italic text-[#2f6a45]">A taste of Kenya</p>
                 <h1 id="hero-heading" className="mt-3 font-display text-5xl leading-[1.02] text-[#123222] sm:text-6xl xl:text-7xl">
-                  <Words text="Kenyan kitchen" kind="hword" />
+                  Kenyan kitchen
                 </h1>
                 <p className="mt-6 max-w-md text-base leading-relaxed text-[#123222]/75">
                   Pilau, githeri, chapati, goat biryani, mahamri and more: home-style Kenyan dishes, cooked in a real
@@ -114,7 +144,13 @@ export default function KenyanPage() {
                   className={`group mx-auto block w-full max-w-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6a45] ${card}`}
                 >
                   <div className="aspect-[4/5] overflow-hidden">
-                    <img src={hero.image} alt={hero.title} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={hero.image}
+                      alt={`${hero.title} recipe`}
+                      fetchPriority="high"
+                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   </div>
                   <p className={caption}>{hero.title}</p>
                   <p className={meta}>
@@ -126,19 +162,37 @@ export default function KenyanPage() {
             </div>
           </section>
 
+          {/* INTRO */}
+          <section className={section}>
+            <div className="mx-auto max-w-3xl text-center">
+              <h2 className={h2}>Home cooking from Kenya</h2>
+              <p className="mt-5 text-base leading-relaxed text-[#123222]/75">
+                Kenyan home cooking is built on a few simple things done well: maize meal and rice as the base, beans,
+                greens and meat cooked slowly in one pot, and warm spices on the coast. On this page you will find
+                everyday dishes like ugali, chapati and pilau, plus treats like mandazi, mahamri and kaimati. Every
+                recipe lists the ingredients, lets you change the servings, and walks you through the method step by
+                step, so you can cook it in your own kitchen.
+              </p>
+            </div>
+          </section>
+
           {/* FEATURED */}
           {featured && (
             <section className={section}>
-              <h2 className={`text-center sm:text-5xl ${h2}`}>
-                <Words text="Cook this first" />
-              </h2>
+              <h2 className={`text-center sm:text-5xl ${h2}`}>Cook this first</h2>
               <div className={`mt-10 grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] ${panel}`}>
                 <Link
                   href={`/recipe/${recipeSlug(featured)}`}
                   className={`group mx-auto block w-full max-w-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6a45] ${card}`}
                 >
                   <div className="aspect-[4/5] overflow-hidden">
-                    <img src={featured.image} alt={featured.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={featured.image}
+                      alt={`${featured.title} recipe`}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   </div>
                   <p className={caption}>{featured.title}</p>
                 </Link>
@@ -160,9 +214,7 @@ export default function KenyanPage() {
           {/* ALL DISHES */}
           <section id="dishes" className={`${section} scroll-mt-24`}>
             <div className="flex items-center justify-between gap-4">
-              <h2 id="latest-heading" className={`sm:text-5xl ${h2}`}>
-                <Words text="Every Kenyan dish" />
-              </h2>
+              <h2 id="latest-heading" className={`sm:text-5xl ${h2}`}>Every Kenyan dish</h2>
               <Link href="/recipes" className={mossBtn}>
                 View all <ArrowRight size={16} />
               </Link>
@@ -176,7 +228,13 @@ export default function KenyanPage() {
                     className={`group block h-full transition-colors hover:border-[#2f6a45]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6a45] ${card}`}
                   >
                     <div className="aspect-[4/5] overflow-hidden">
-                      <img src={r.image} alt={r.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={r.image}
+                        alt={`${r.title} recipe`}
+                        loading="lazy"
+                        className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
                     </div>
                     <h3 className={caption}>{r.title}</h3>
                     <p className={meta}>
@@ -191,16 +249,25 @@ export default function KenyanPage() {
 
           {/* STAPLES */}
           <section className={`${section} border-t border-[#123222]/25 pt-14`}>
-            <h2 className={h2}>
-              <Words text="On a Kenyan table" />
-            </h2>
+            <h2 className={h2}>On a Kenyan table</h2>
             <ul className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {STAPLES.map((s) => (
-                <li key={s.name} className="border-b border-[#123222]/20 pb-5">
-                  <p className="font-display text-2xl text-[#123222]">{s.name}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#123222]/75">{s.text}</p>
-                </li>
-              ))}
+              {STAPLES.map((s) => {
+                const match = s.id ? recipes.find((r) => r.id === s.id) : undefined
+                return (
+                  <li key={s.name} className="border-b border-[#123222]/20 pb-5">
+                    <p className="font-display text-2xl text-[#123222]">
+                      {match ? (
+                        <Link href={`/recipe/${recipeSlug(match)}`} className="hover:underline">
+                          {s.name}
+                        </Link>
+                      ) : (
+                        s.name
+                      )}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#123222]/75">{s.text}</p>
+                  </li>
+                )
+              })}
             </ul>
           </section>
 
@@ -210,7 +277,7 @@ export default function KenyanPage() {
             className={`${section} overflow-hidden rounded-[2rem] bg-[#2f6a45] px-6 py-12 text-white sm:px-12`}
           >
             <h2 id="equipment-heading" className="text-center font-display text-3xl sm:text-4xl">
-              <Words text="My kitchen equipment" />
+              My kitchen equipment
             </h2>
 
             <ul className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
@@ -245,7 +312,13 @@ export default function KenyanPage() {
                   className={`group mx-auto block w-full max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6a45] ${card}`}
                 >
                   <div className="aspect-[4/5] overflow-hidden">
-                    <img src={third.image} alt={third.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={third.image}
+                      alt={`${third.title} recipe`}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   </div>
                   <p className={caption}>{third.title}</p>
                 </Link>

@@ -16,6 +16,7 @@ export default function sitemap() {
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/recipes`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/kenyan`, changeFrequency: "weekly", priority: 0.8 },
     ...recipes.map((r) => ({
       url: `${base}/recipe/${r.slug ?? slugify(r.title)}`,
       changeFrequency: "monthly",
